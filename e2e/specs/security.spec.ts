@@ -4,6 +4,33 @@ import path from "node:path";
 import { login, USER } from "./../helpers";
 
 test.describe("security", () => {
+  test("the login form asks for a missing password or email", async ({
+    page,
+  }) => {
+    await page.goto("/admin/login");
+    let serverCalls = 0;
+    page.on("request", (r) => r.method() === "POST" && serverCalls++);
+    await page.fill("#email", "admin@oro.test");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page.getByText("Enter your password.")).toBeVisible();
+    // Invalid input must be stopped in the browser: no request, email kept.
+    expect(serverCalls).toBe(0);
+    await expect(page.locator("#email")).toHaveValue("admin@oro.test");
+    await expect(page.getByRole("button", { name: "Sign in" })).toBeEnabled();
+    await expect(page.locator("#password")).toBeFocused();
+    await expect(page.locator("#password")).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+    await expect(page).toHaveURL(/\/admin\/login$/);
+
+    await page.fill("#email", "");
+    await page.fill("#password", "x");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page.getByText("Enter your email address.")).toBeVisible();
+    await expect(page.locator("#email")).toBeFocused();
+  });
+
   test("admin routes require authentication", async ({ page }) => {
     for (const p of [
       "/admin/dashboard",

@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => {
     assertAdmin: vi.fn(),
     createClient: vi.fn(),
     deleteFiles: vi.fn(),
+    missingEnv: [] as string[],
     updateTag: vi.fn(),
     revalidatePath: vi.fn(),
     signIn: vi.fn(),
@@ -26,7 +27,10 @@ vi.mock("@/lib/authorization/admin", () => ({
 vi.mock("@/lib/supabase/server", () => ({
   createSupabaseServerClient: mocks.createClient,
 }));
-vi.mock("@/lib/supabase/config", () => ({ isSupabaseConfigured: () => true }));
+vi.mock("@/lib/supabase/config", () => ({
+  isSupabaseConfigured: () => true,
+  missingSupabaseEnv: () => mocks.missingEnv,
+}));
 vi.mock("next/cache", () => ({
   updateTag: mocks.updateTag,
   revalidatePath: mocks.revalidatePath,
@@ -55,6 +59,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.assertAdmin.mockResolvedValue({ userId: "u1", email: "a@x.test" });
   mocks.deleteFiles.mockResolvedValue({ success: true });
+  mocks.missingEnv = [];
 });
 
 describe("signIn", () => {
@@ -101,7 +106,23 @@ describe("signIn", () => {
 
   it("rejects malformed input without calling Supabase", async () => {
     const result = await signIn({ error: null }, form("not-an-email", ""));
-    expect(result.error).toBe("Invalid email or password.");
+    expect(result.fields).toEqual({
+      email: "Enter a valid email address.",
+      password: "Enter your password.",
+    });
+    expect(mocks.createClient).not.toHaveBeenCalled();
+  });
+
+  it("asks for the password when only the email is given", async () => {
+    const result = await signIn({ error: null }, form("a@x.test", ""));
+    expect(result.fields).toEqual({ password: "Enter your password." });
+    expect(mocks.createClient).not.toHaveBeenCalled();
+  });
+
+  it("names the missing environment variables when Supabase is not configured", async () => {
+    mocks.missingEnv = ["NEXT_PUBLIC_SUPABASE_URL"];
+    const result = await signIn({ error: null }, form("a@x.test", "pw"));
+    expect(result.error).toContain("NEXT_PUBLIC_SUPABASE_URL");
     expect(mocks.createClient).not.toHaveBeenCalled();
   });
 

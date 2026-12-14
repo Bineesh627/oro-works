@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { getSupabasePublicConfig } from "@/lib/supabase/config";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Refreshes the Supabase session cookie for /admin routes and keeps
@@ -6,8 +7,9 @@ import { NextResponse, type NextRequest } from "next/server";
 // defence: every admin page and action re-checks the role on the server
 // (see lib/authorization/admin.ts), and RLS enforces it in the database.
 export async function proxy(request: NextRequest) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const config = getSupabasePublicConfig();
+  const url = config?.url;
+  const key = config?.key;
   const { pathname } = request.nextUrl;
   const isDashboard = pathname.startsWith("/admin/dashboard");
 

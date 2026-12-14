@@ -14,10 +14,15 @@ async function RedirectIfSignedIn() {
 
 export default function LoginPage() {
   return (
-    <main id="main" className="flex min-h-screen items-center justify-center px-4">
+    <main
+      id="main"
+      className="flex min-h-screen items-center justify-center px-4"
+    >
       <div className="border-line bg-card w-full max-w-sm rounded-2xl border p-8">
         <Logo />
-        <h1 className="font-display mt-6 mb-1 text-2xl font-semibold">Admin sign in</h1>
+        <h1 className="font-display mt-6 mb-1 text-2xl font-semibold">
+          Admin sign in
+        </h1>
         <p className="text-ink-soft mb-6 text-sm">
           Authorized administrators only.
         </p>
