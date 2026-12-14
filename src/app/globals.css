@@ -1,26 +1,98 @@
 @import "tailwindcss";
 
+/* ORO WORKS design tokens (brand palette from the master prompt) */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --midnight: #071526;
+  --deep-blue: #103e68;
+  --card: #101d2b;
+  --cyan: #19c6d0;
+  --digital-blue: #6e8eff;
+  --text-primary: #e9f7f8;
+  --text-secondary: #a6b9c8;
+  --border: rgba(25, 198, 208, 0.18);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-midnight: var(--midnight);
+  --color-deep-blue: var(--deep-blue);
+  --color-card: var(--card);
+  --color-cyan: var(--cyan);
+  --color-digital-blue: var(--digital-blue);
+  --color-ink: var(--text-primary);
+  --color-ink-soft: var(--text-secondary);
+  --color-line: var(--border);
+
+  --font-display:
+    var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  /* Fluid type scale */
+  --text-hero: clamp(2.75rem, 1.6rem + 4.2vw, 5.5rem);
+  --text-section: clamp(2rem, 1.2rem + 3.4vw, 4rem);
+  --text-project: clamp(1.75rem, 1.2rem + 1.8vw, 3rem);
+  --text-label: 0.75rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--midnight);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--cyan);
+  color: var(--midnight);
+}
+
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Animated cyan-blue gradient for the contact CTA */
+.cta-gradient {
+  background: linear-gradient(120deg, #19c6d0, #6e8eff, #19c6d0, #6e8eff);
+  background-size: 300% 300%;
+  animation: cta-shift 12s ease-in-out infinite;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cta-shift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
 }

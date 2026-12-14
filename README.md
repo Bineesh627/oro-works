@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ORO WORKS
 
-## Getting Started
+Futuristic creative agency portfolio. Next.js (App Router) + Supabase + UploadThing, hosted on Vercel.
 
-First, run the development server:
+> Tagline: Think Original. Create Impact.
+
+## Status
+
+Phases 1-9 are implemented: foundation, design system, 3D homepage, portfolio, the Supabase database layer, UploadThing media handling, the admin dashboard, the contact form (`/contact`, `/api/contact`) and SEO files (sitemap, robots, social sharing metadata, structured data). **Not yet done:** a live-environment deployment and a Lighthouse run on the real site (see `DEPLOYMENT_GUIDE.md`). **Not yet verified:** against a live Supabase project and a real UploadThing account (no credentials were available); see `ADMIN_GUIDE.md`. See `CHANGELOG.md`.
+
+## Getting started
 
 ```bash
+npm install
+cp .env.example .env.local   # fill in values later; not needed for Phase 1
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Scripts: `dev`, `build`, `start`, `lint`, `typecheck`, `format`, `test` (unit tests), `test:db` (database/RLS tests), `test:e2e` (Playwright browser suite incl. accessibility, against a mock Supabase).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Docs: `PROJECT_OVERVIEW.md`, `ARCHITECTURE.md`, `DEPLOYMENT_GUIDE.md`, `ADMIN_GUIDE.md`, `API_DOCUMENTATION.md`, `DATABASE_SCHEMA.md`, `ENVIRONMENT_SETUP.md`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+See `DATABASE_SCHEMA.md` to set up Supabase.
 
-## Learn More
+## Implemented so far
 
-To learn more about Next.js, take a look at the following resources:
+- Next.js 16 App Router, TypeScript strict, Tailwind CSS v4
+- Brand design tokens and fluid type scale in `src/app/globals.css`
+- Self-hosted fonts (Space Grotesk, Inter, JetBrains Mono) in `src/fonts`
+- Feature-oriented folder structure per the master prompt
+- `.env.example`, Prettier, ESLint
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See `ENVIRONMENT_SETUP.md` for credentials.
