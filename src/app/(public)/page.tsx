@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/seo/json-ld";
 import { organizationJsonLd } from "@/lib/structured-data";
+import { ServicesTicker } from "@/components/layout/services-ticker";
 import { Hero } from "@/components/hero/hero";
 import { FeaturedWork } from "@/components/portfolio/featured-work";
 import { ServicesSection } from "@/components/services/services-section";
@@ -18,6 +19,7 @@ export default async function HomePage() {
     <main>
       <JsonLd data={organizationJsonLd()} />
       <Hero />
+      <ServicesTicker />
       <FeaturedWork projects={featured} />
       <ServicesSection />
       <AboutSection />

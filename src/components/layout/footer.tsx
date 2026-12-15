@@ -7,8 +7,8 @@ import { CopyrightYear } from "@/components/layout/copyright-year";
 export function Footer() {
   return (
     <footer className="border-line bg-midnight border-t">
-      <Container className="grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-4">
-        <div className="space-y-4">
+      <Container className="grid grid-cols-2 gap-x-6 gap-y-10 py-12 pb-28 md:gap-12 md:py-16 md:pb-16 lg:grid-cols-4">
+        <div className="col-span-2 space-y-4 lg:col-span-1">
           <Logo />
           <p className="text-ink-soft max-w-xs text-sm">{site.tagline}</p>
           <p className="text-cyan font-mono text-xs tracking-[0.2em] uppercase">
@@ -45,7 +45,7 @@ export function Footer() {
           </ul>
         </div>
 
-        <div>
+        <div className="col-span-2 sm:col-span-1">
           <h2 className="text-ink mb-4 font-mono text-xs tracking-[0.2em] uppercase">
             Contact
           </h2>

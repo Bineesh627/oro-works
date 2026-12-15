@@ -12,9 +12,25 @@ export const metadata: Metadata = {
 };
 
 const details = [
-  { icon: Mail, label: "Email", value: site.email, href: `mailto:${site.email}` },
-  { icon: Phone, label: "Phone", value: site.phoneDisplay, href: `tel:+91${site.phone}` },
-  { icon: MessageCircle, label: "WhatsApp", value: "Chat with us", href: site.whatsappUrl, external: true },
+  {
+    icon: Mail,
+    label: "Email",
+    value: site.email,
+    href: `mailto:${site.email}`,
+  },
+  {
+    icon: Phone,
+    label: "Phone",
+    value: site.phoneDisplay,
+    href: `tel:+91${site.phone}`,
+  },
+  {
+    icon: MessageCircle,
+    label: "WhatsApp",
+    value: "Chat with us",
+    href: site.whatsappUrl,
+    external: true,
+  },
   { icon: MapPin, label: "Location", value: site.location },
 ] as const;
 
@@ -37,9 +53,14 @@ export default function ContactPage() {
                 const Icon = d.icon;
                 const body = (
                   <>
-                    <Icon className="text-cyan mt-0.5 size-5 shrink-0" aria-hidden />
+                    <Icon
+                      className="text-cyan mt-0.5 size-5 shrink-0"
+                      aria-hidden
+                    />
                     <span>
-                      <span className="text-ink-soft block text-xs">{d.label}</span>
+                      <span className="text-ink-soft block text-xs">
+                        {d.label}
+                      </span>
                       <span className="text-ink">{d.value}</span>
                     </span>
                   </>
@@ -49,13 +70,17 @@ export default function ContactPage() {
                     {"href" in d ? (
                       <a
                         href={d.href}
-                        {...("external" in d ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                        {...("external" in d
+                          ? { target: "_blank", rel: "noopener noreferrer" }
+                          : {})}
                         className="hover:text-cyan flex min-h-11 items-start gap-3"
                       >
                         {body}
                       </a>
                     ) : (
-                      <div className="flex min-h-11 items-start gap-3">{body}</div>
+                      <div className="flex min-h-11 items-start gap-3">
+                        {body}
+                      </div>
                     )}
                   </li>
                 );

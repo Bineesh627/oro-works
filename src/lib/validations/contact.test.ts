@@ -33,6 +33,9 @@ describe("contactSchema", () => {
     if (!r.success) expect(r.error.issues[0].path[0]).toBe(field);
   });
   it("accepts an INR budget option", () => {
-    expect(contactSchema.parse({ ...valid, budgetRange: "Under ₹25,000" }).budgetRange).toBe("Under ₹25,000");
+    expect(
+      contactSchema.parse({ ...valid, budgetRange: "Under ₹25,000" })
+        .budgetRange,
+    ).toBe("Under ₹25,000");
   });
 });

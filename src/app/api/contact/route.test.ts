@@ -6,7 +6,9 @@ const mocks = vi.hoisted(() => ({
   configured: true,
 }));
 
-vi.mock("@/lib/supabase/config", () => ({ isSupabaseConfigured: () => mocks.configured }));
+vi.mock("@/lib/supabase/config", () => ({
+  isSupabaseConfigured: () => mocks.configured,
+}));
 vi.mock("@/lib/supabase/admin", () => ({
   createSupabaseAdminClient: () => ({
     from: () => ({
@@ -15,7 +17,10 @@ vi.mock("@/lib/supabase/admin", () => ({
         let byEmail = false;
         f.eq = () => ((byEmail = true), f);
         f.gte = () =>
-          Promise.resolve({ count: byEmail ? mocks.counts.email : mocks.counts.all, error: null });
+          Promise.resolve({
+            count: byEmail ? mocks.counts.email : mocks.counts.all,
+            error: null,
+          });
         return f;
       },
       insert: mocks.insert,
@@ -27,16 +32,26 @@ import { POST } from "@/app/api/contact/route";
 import { resetRateLimits } from "@/lib/contact/rate-limit";
 
 const valid = {
-  name: "Asha", businessName: "Asha Foods", email: "asha@example.com",
-  phone: "9876543210", service: "Branding & Design", budgetRange: "",
-  message: "Please contact me about branding.", website: "",
+  name: "Asha",
+  businessName: "Asha Foods",
+  email: "asha@example.com",
+  phone: "9876543210",
+  service: "Branding & Design",
+  budgetRange: "",
+  message: "Please contact me about branding.",
+  website: "",
 };
 
 let ipCounter = 0;
 function req(body: unknown, headers: Record<string, string> = {}) {
   return new Request("http://localhost/api/contact", {
     method: "POST",
-    headers: { "content-type": "application/json", host: "localhost", "x-forwarded-for": `10.0.0.${ipCounter}`, ...headers },
+    headers: {
+      "content-type": "application/json",
+      host: "localhost",
+      "x-forwarded-for": `10.0.0.${ipCounter}`,
+      ...headers,
+    },
     body: typeof body === "string" ? body : JSON.stringify(body),
   });
 }
@@ -56,7 +71,13 @@ describe("POST /api/contact", () => {
   it("stores a valid enquiry", async () => {
     const res = await POST(req(valid));
     expect(res.status).toBe(201);
-    expect(mocks.insert).toHaveBeenCalledWith(expect.objectContaining({ email: "asha@example.com", business_name: "Asha Foods", budget_range: null }));
+    expect(mocks.insert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        email: "asha@example.com",
+        business_name: "Asha Foods",
+        budget_range: null,
+      }),
+    );
     expect(mocks.insert.mock.calls[0][0]).not.toHaveProperty("website");
   });
   it("returns field errors for invalid input", async () => {
@@ -76,14 +97,21 @@ describe("POST /api/contact", () => {
     expect(mocks.insert).not.toHaveBeenCalled();
   });
   it("rejects cross-origin, wrong content type, bad JSON and oversized bodies", async () => {
-    expect((await POST(req(valid, { origin: "https://evil.test" }))).status).toBe(403);
-    expect((await POST(req(valid, { "content-type": "text/plain" }))).status).toBe(415);
+    expect(
+      (await POST(req(valid, { origin: "https://evil.test" }))).status,
+    ).toBe(403);
+    expect(
+      (await POST(req(valid, { "content-type": "text/plain" }))).status,
+    ).toBe(415);
     expect((await POST(req("{not json"))).status).toBe(400);
-    expect((await POST(req({ ...valid, message: "x".repeat(20000) }))).status).toBe(413);
+    expect(
+      (await POST(req({ ...valid, message: "x".repeat(20000) }))).status,
+    ).toBe(413);
     expect(mocks.insert).not.toHaveBeenCalled();
   });
   it("rate limits per IP", async () => {
-    for (let i = 0; i < 5; i++) expect((await POST(req(valid))).status).toBe(201);
+    for (let i = 0; i < 5; i++)
+      expect((await POST(req(valid))).status).toBe(201);
     const res = await POST(req(valid));
     expect(res.status).toBe(429);
     expect(res.headers.get("retry-after")).toBeTruthy();

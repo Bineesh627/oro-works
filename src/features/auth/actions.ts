@@ -2,7 +2,10 @@
 
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured, missingSupabaseEnv } from "@/lib/supabase/config";
+import {
+  isSupabaseConfigured,
+  missingSupabaseEnv,
+} from "@/lib/supabase/config";
 import { signInSchema } from "@/lib/validations/auth";
 
 export type SignInState = {

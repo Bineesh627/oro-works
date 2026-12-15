@@ -9,7 +9,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Container, Section, SectionHeading } from "@/components/ui/section";
-import { Card } from "@/components/ui/card";
+import { SpotlightCard } from "@/components/animations/spotlight-card";
 import { Reveal } from "@/components/animations/reveal";
 
 const items: { title: string; text: string; icon: LucideIcon }[] = [
@@ -61,25 +61,25 @@ export function ServicesSection() {
             title="What We Create"
           />
         </Reveal>
-        <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-10 grid gap-3 sm:grid-cols-2 md:mt-14 md:gap-4 lg:grid-cols-3">
           {items.map(({ title, text, icon: Icon }, i) => (
             <li key={title}>
               <Reveal delay={(i % 3) * 0.08} className="h-full">
-                <Card className="group h-full">
+                <SpotlightCard className="group h-full">
                   <div className="flex items-center justify-between">
                     <span className="text-cyan font-mono text-xs tracking-[0.25em]">
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     <Icon
                       aria-hidden
-                      className="text-digital-blue group-hover:text-cyan size-6 transition-transform duration-300 group-hover:scale-110"
+                      className="text-digital-blue group-hover:text-cyan size-6 transition-transform duration-300 group-hover:scale-125 group-hover:rotate-6"
                     />
                   </div>
-                  <h3 className="font-display mt-8 text-xl font-bold">
+                  <h3 className="font-display mt-6 text-lg font-bold sm:mt-8 sm:text-xl">
                     {title}
                   </h3>
                   <p className="text-ink-soft mt-2">{text}</p>
-                </Card>
+                </SpotlightCard>
               </Reveal>
             </li>
           ))}

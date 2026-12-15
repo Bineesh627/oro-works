@@ -7,12 +7,12 @@ export function ContactCta() {
   return (
     <Section className="pt-0 md:pt-0 lg:pt-0">
       <Container>
-        <Reveal>
-          <div className="cta-gradient text-midnight relative overflow-hidden rounded-3xl px-6 py-16 text-center md:px-16 md:py-24">
+        <Reveal from="scale">
+          <div className="cta-gradient text-midnight relative overflow-hidden rounded-3xl px-5 py-14 text-center md:px-16 md:py-24">
             <h2 className="font-display mx-auto max-w-3xl text-[length:var(--text-section)] leading-[1.02] font-bold tracking-tight">
               Have an Idea? Let&apos;s Make It Happen.
             </h2>
-            <div className="mt-10 flex flex-wrap justify-center gap-3">
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:mt-10 sm:flex-row">
               <LinkButton
                 href="/contact"
                 size="lg"

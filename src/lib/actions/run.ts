@@ -46,6 +46,8 @@ export async function runAction<T>(
 export function isUniqueViolation(error: { code?: string } | null): boolean {
   return error?.code === "23505";
 }
-export function isForeignKeyViolation(error: { code?: string } | null): boolean {
+export function isForeignKeyViolation(
+  error: { code?: string } | null,
+): boolean {
   return error?.code === "23503";
 }

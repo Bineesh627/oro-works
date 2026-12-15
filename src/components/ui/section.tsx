@@ -20,7 +20,10 @@ export function Section({
   ...props
 }: React.ComponentProps<"section">) {
   return (
-    <section className={cn("py-20 md:py-28 lg:py-36", className)} {...props} />
+    <section
+      className={cn("overflow-x-clip py-16 md:py-28 lg:py-36", className)}
+      {...props}
+    />
   );
 }
 

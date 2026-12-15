@@ -16,14 +16,18 @@ export function FeaturedWork({ projects }: { projects: PortfolioProject[] }) {
               title="Selected Work"
               description="A collection of ideas transformed into meaningful digital experiences."
             />
-            <LinkButton href="/work" variant="outline">
+            <LinkButton
+              href="/work"
+              variant="outline"
+              className="w-full sm:w-auto"
+            >
               View All Projects
             </LinkButton>
           </div>
         </Reveal>
 
         {projects.length > 0 ? (
-          <div className="mt-14 grid gap-x-8 gap-y-14 md:grid-cols-2">
+          <div className="mt-10 grid gap-x-8 gap-y-10 md:mt-14 md:grid-cols-2 md:gap-y-14">
             {projects.slice(0, 6).map((project, i) => (
               <Reveal
                 key={project.id}

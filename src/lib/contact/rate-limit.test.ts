@@ -6,7 +6,8 @@ beforeEach(resetRateLimits);
 
 describe("rateLimit", () => {
   it("blocks after the limit and recovers after the window", () => {
-    for (let i = 0; i < 3; i++) expect(rateLimit("a", 3, 1000, 100 + i).allowed).toBe(true);
+    for (let i = 0; i < 3; i++)
+      expect(rateLimit("a", 3, 1000, 100 + i).allowed).toBe(true);
     const blocked = rateLimit("a", 3, 1000, 500);
     expect(blocked.allowed).toBe(false);
     expect(blocked.retryAfterSeconds).toBeGreaterThan(0);
@@ -21,13 +22,25 @@ describe("rateLimit", () => {
 
 describe("request helpers", () => {
   it("takes the first forwarded address", () => {
-    expect(clientIp(new Headers({ "x-forwarded-for": "1.2.3.4, 9.9.9.9" }))).toBe("1.2.3.4");
+    expect(
+      clientIp(new Headers({ "x-forwarded-for": "1.2.3.4, 9.9.9.9" })),
+    ).toBe("1.2.3.4");
     expect(clientIp(new Headers())).toBe("unknown");
   });
   it("rejects cross-origin posts", () => {
-    expect(isSameOrigin(new Headers({ origin: "https://evil.test", host: "oroworks.com" }))).toBe(false);
-    expect(isSameOrigin(new Headers({ origin: "https://oroworks.com", host: "oroworks.com" }))).toBe(true);
-    expect(isSameOrigin(new Headers({ origin: "not a url", host: "x" }))).toBe(false);
+    expect(
+      isSameOrigin(
+        new Headers({ origin: "https://evil.test", host: "oroworks.com" }),
+      ),
+    ).toBe(false);
+    expect(
+      isSameOrigin(
+        new Headers({ origin: "https://oroworks.com", host: "oroworks.com" }),
+      ),
+    ).toBe(true);
+    expect(isSameOrigin(new Headers({ origin: "not a url", host: "x" }))).toBe(
+      false,
+    );
     expect(isSameOrigin(new Headers({ host: "x" }))).toBe(true);
   });
 });

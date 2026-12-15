@@ -18,7 +18,9 @@ export async function POST(request: Request) {
   if (!isSameOrigin(request.headers)) {
     return json({ ok: false, error: "Request not allowed." }, 403);
   }
-  if (!(request.headers.get("content-type") ?? "").includes("application/json")) {
+  if (
+    !(request.headers.get("content-type") ?? "").includes("application/json")
+  ) {
     return json({ ok: false, error: "Unsupported content type." }, 415);
   }
 
@@ -50,7 +52,10 @@ export async function POST(request: Request) {
       const key = String(issue.path[0] ?? "form");
       fields[key] ??= issue.message;
     }
-    return json({ ok: false, error: "Please check the highlighted fields.", fields }, 422);
+    return json(
+      { ok: false, error: "Please check the highlighted fields.", fields },
+      422,
+    );
   }
   const data = parsed.data;
 
@@ -64,7 +69,11 @@ export async function POST(request: Request) {
 
   if (!isSupabaseConfigured() || !process.env.SUPABASE_SECRET_KEY) {
     return json(
-      { ok: false, error: "The contact form is not available right now. Please email or call us." },
+      {
+        ok: false,
+        error:
+          "The contact form is not available right now. Please email or call us.",
+      },
       503,
     );
   }
@@ -73,12 +82,26 @@ export async function POST(request: Request) {
     const supabase = createSupabaseAdminClient();
     const since = new Date(Date.now() - HOUR_MS).toISOString();
     const [byEmail, overall] = await Promise.all([
-      supabase.from("enquiries").select("id", { count: "exact", head: true }).eq("email", data.email).gte("created_at", since),
-      supabase.from("enquiries").select("id", { count: "exact", head: true }).gte("created_at", since),
+      supabase
+        .from("enquiries")
+        .select("id", { count: "exact", head: true })
+        .eq("email", data.email)
+        .gte("created_at", since),
+      supabase
+        .from("enquiries")
+        .select("id", { count: "exact", head: true })
+        .gte("created_at", since),
     ]);
     if (byEmail.error || overall.error) throw byEmail.error ?? overall.error;
-    if ((byEmail.count ?? 0) >= PER_EMAIL_PER_HOUR || (overall.count ?? 0) >= GLOBAL_PER_HOUR) {
-      return json({ ok: false, error: "Too many requests. Please try again later." }, 429, { "Retry-After": "3600" });
+    if (
+      (byEmail.count ?? 0) >= PER_EMAIL_PER_HOUR ||
+      (overall.count ?? 0) >= GLOBAL_PER_HOUR
+    ) {
+      return json(
+        { ok: false, error: "Too many requests. Please try again later." },
+        429,
+        { "Retry-After": "3600" },
+      );
     }
 
     const { error } = await supabase.from("enquiries").insert({
@@ -93,7 +116,14 @@ export async function POST(request: Request) {
     if (error) throw error;
   } catch (error) {
     console.error("Contact submission failed", error);
-    return json({ ok: false, error: "We could not send your message. Please try again or contact us directly." }, 500);
+    return json(
+      {
+        ok: false,
+        error:
+          "We could not send your message. Please try again or contact us directly.",
+      },
+      500,
+    );
   }
 
   return json({ ok: true }, 201);

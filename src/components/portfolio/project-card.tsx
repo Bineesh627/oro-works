@@ -17,7 +17,7 @@ export function ProjectCard({
     <article className={cn("group", className)}>
       <Link
         href={`/work/${project.slug}`}
-        className="block rounded-2xl focus-visible:outline-2"
+        className="block rounded-2xl transition-transform duration-200 focus-visible:outline-2 active:scale-[0.98]"
       >
         <div className="border-line bg-card group-hover:border-cyan/70 relative aspect-[4/3] overflow-hidden rounded-2xl border transition-colors duration-300">
           {project.coverImageUrl ? (

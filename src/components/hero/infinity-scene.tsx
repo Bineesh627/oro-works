@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import logoShape from "@/components/hero/logo-shape.json";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 type SceneProps = {
@@ -23,30 +24,51 @@ function mulberry32(seed: number) {
   };
 }
 
-// Lemniscate of Bernoulli with a slight z twist: a true infinity shape.
-function createInfinityGeometry(radius: number, mobile: boolean) {
-  const points: THREE.Vector3[] = [];
-  const steps = 160;
-  const a = 2.4;
-  for (let i = 0; i < steps; i++) {
-    const t = (i / steps) * Math.PI * 2;
-    const d = 1 + Math.sin(t) ** 2;
-    points.push(
-      new THREE.Vector3(
-        (a * Math.cos(t)) / d,
-        (a * Math.sin(t) * Math.cos(t)) / d,
-        0.45 * Math.sin(t),
-      ),
-    );
+// The ORO WORKS logo, traced from the supplied artwork and extruded into a
+// solid. Front/back faces are textured with the original artwork so the colours
+// match the logo exactly; the sides use a deep brand blue.
+const LOGO_WIDTH = 4.6;
+
+function createLogoGeometry(mobile: boolean) {
+  const { aspect, shapes } = logoShape as {
+    aspect: number;
+    shapes: { outer: number[][]; holes: number[][][] }[];
+  };
+  const w = LOGO_WIDTH;
+  const h = LOGO_WIDTH / aspect;
+  const toPath = <T extends THREE.Path>(path: T, pts: number[][]) => {
+    pts.forEach(([x, y], i) => {
+      const px = (x - 0.5) * w;
+      const py = (y - 0.5) * h;
+      if (i === 0) path.moveTo(px, py);
+      else path.lineTo(px, py);
+    });
+    path.closePath();
+    return path;
+  };
+  const threeShapes = shapes.map(({ outer, holes }) => {
+    const shape = toPath(new THREE.Shape(), outer);
+    holes.forEach((hole) => shape.holes.push(toPath(new THREE.Path(), hole)));
+    return shape;
+  });
+  const geometry = new THREE.ExtrudeGeometry(threeShapes, {
+    depth: 0.32,
+    bevelEnabled: true,
+    bevelThickness: 0.05,
+    bevelSize: 0.03,
+    bevelSegments: mobile ? 2 : 4,
+    curveSegments: 1,
+  });
+  geometry.translate(0, 0, -0.16);
+  // Planar UVs so the artwork maps onto the front face exactly.
+  const pos = geometry.attributes.position;
+  const uv = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i++) {
+    uv[i * 2] = pos.getX(i) / w + 0.5;
+    uv[i * 2 + 1] = pos.getY(i) / h + 0.5;
   }
-  const curve = new THREE.CatmullRomCurve3(points, true, "centripetal");
-  return new THREE.TubeGeometry(
-    curve,
-    mobile ? 160 : 320,
-    radius,
-    mobile ? 20 : 40,
-    true,
-  );
+  geometry.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  return geometry;
 }
 
 function Environment() {
@@ -100,18 +122,27 @@ function Particles({ count, reduced }: { count: number; reduced: boolean }) {
   );
 }
 
-function Infinity({ mobile, reducedMotion }: Omit<SceneProps, "visible">) {
+function Logo({ mobile, reducedMotion }: Omit<SceneProps, "visible">) {
   const group = useRef<THREE.Group>(null);
   const mesh = useRef<THREE.Mesh>(null);
   const key = useRef<THREE.PointLight>(null);
   const pointer = useRef({ x: 0, y: 0 });
   const intro = useRef(0);
   const viewport = useThree((s) => s.viewport);
+  const gl = useThree((s) => s.gl);
 
-  const geometry = useMemo(
-    () => createInfinityGeometry(mobile ? 0.26 : 0.24, mobile),
-    [mobile],
-  );
+  const map = useLoader(THREE.TextureLoader, "/images/oro-logo-mark.webp");
+  // Texture setup happens once, outside React's render model.
+  const texture = useMemo(() => {
+    const t = map.clone();
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
+    t.needsUpdate = true;
+    return t;
+  }, [map, gl]);
+  useEffect(() => () => texture.dispose(), [texture]);
+
+  const geometry = useMemo(() => createLogoGeometry(mobile), [mobile]);
   useEffect(() => () => geometry.dispose(), [geometry]);
 
   useEffect(() => {
@@ -128,32 +159,33 @@ function Infinity({ mobile, reducedMotion }: Omit<SceneProps, "visible">) {
     if (!group.current || !mesh.current) return;
     const time = state.clock.elapsedTime;
 
-    // Intro: light fades in, object scales up and rotates into position.
     intro.current = Math.min(
       1,
       intro.current + delta / (reducedMotion ? 0.01 : 2.4),
     );
     const e = 1 - Math.pow(1 - intro.current, 3);
 
-    const baseScale = mobile
-      ? viewport.width / 6
-      : Math.min(1, viewport.width / 11) * 0.9;
-    group.current.scale.setScalar(baseScale * (0.6 + 0.4 * e));
-    group.current.position.x = mobile ? 0 : viewport.width * 0.26;
+    // Scale so the whole logo always fits its half of the screen.
+    const fit = mobile
+      ? (viewport.width * 0.92) / LOGO_WIDTH
+      : Math.min(viewport.width * 0.42, 6) / LOGO_WIDTH;
+    group.current.scale.setScalar(fit * (0.6 + 0.4 * e));
+    group.current.position.x = mobile ? 0 : viewport.width * 0.27;
     group.current.position.y =
-      (mobile ? viewport.height * 0.22 : 0) +
+      (mobile ? viewport.height * 0.2 : 0) +
       (reducedMotion ? 0 : Math.sin(time * 0.6) * 0.08) +
       (mobile ? 0 : window.scrollY * -0.0018);
 
-    const spin = reducedMotion ? 0 : time * 0.18;
-    const targetY =
-      -0.35 + spin + (1 - e) * Math.PI * 1.2 + pointer.current.x * 0.25;
-    const targetX = 0.2 + pointer.current.y * -0.15;
+    // Gentle swing (never past ~35°) so the textured back face is never seen
+    // and the logo always reads correctly.
+    const swing = reducedMotion ? 0 : Math.sin(time * 0.5) * 0.45;
+    const targetY = swing + (1 - e) * Math.PI * 1.0 + pointer.current.x * 0.3;
+    const targetX = -0.08 + pointer.current.y * -0.18;
     mesh.current.rotation.y += (targetY - mesh.current.rotation.y) * 0.08;
     mesh.current.rotation.x += (targetX - mesh.current.rotation.x) * 0.08;
 
     if (key.current) {
-      key.current.intensity = 60 * e;
+      key.current.intensity = 50 * e;
       key.current.position.x = pointer.current.x * 4;
       key.current.position.y = pointer.current.y * 3;
     }
@@ -161,10 +193,10 @@ function Infinity({ mobile, reducedMotion }: Omit<SceneProps, "visible">) {
 
   return (
     <>
-      <ambientLight intensity={0.15} />
+      <ambientLight intensity={0.35} />
       <pointLight
         ref={key}
-        color="#19c6d0"
+        color="#8ff3f7"
         position={[0, 0, 4]}
         intensity={0}
         distance={14}
@@ -172,20 +204,29 @@ function Infinity({ mobile, reducedMotion }: Omit<SceneProps, "visible">) {
       <pointLight
         color="#6e8eff"
         position={[-4, -2, -2]}
-        intensity={40}
+        intensity={30}
         distance={14}
       />
       <group ref={group}>
         <mesh ref={mesh} geometry={geometry}>
-          <meshPhysicalMaterial
-            color="#1f8fc2"
-            metalness={1}
-            roughness={0.18}
-            clearcoat={1}
-            clearcoatRoughness={0.1}
-            envMapIntensity={1.4}
-            emissive="#0a5a66"
-            emissiveIntensity={0.35}
+          {/* Group 0 = front/back faces, group 1 = extruded sides */}
+          <meshStandardMaterial
+            attach="material-0"
+            map={texture}
+            emissiveMap={texture}
+            emissive="#ffffff"
+            emissiveIntensity={0.42}
+            metalness={0.25}
+            roughness={0.35}
+            envMapIntensity={0.6}
+          />
+          <meshStandardMaterial
+            attach="material-1"
+            color="#0d2f78"
+            metalness={0.6}
+            roughness={0.3}
+            emissive="#0a2a6a"
+            emissiveIntensity={0.4}
           />
         </mesh>
       </group>
@@ -211,7 +252,7 @@ export default function InfinityScene({
       aria-hidden
     >
       <Environment />
-      <Infinity mobile={mobile} reducedMotion={reducedMotion} />
+      <Logo mobile={mobile} reducedMotion={reducedMotion} />
       <Particles count={mobile ? 90 : 420} reduced={reducedMotion} />
     </Canvas>
   );

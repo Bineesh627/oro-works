@@ -45,7 +45,12 @@ export function fakeSupabase(handler: (call: Call) => Reply) {
     },
     rpc: (name: string, args: unknown) =>
       Promise.resolve(
-        respond({ table: `rpc:${name}`, op: "rpc", filters: {}, payload: args }),
+        respond({
+          table: `rpc:${name}`,
+          op: "rpc",
+          filters: {},
+          payload: args,
+        }),
       ),
   };
   return client;

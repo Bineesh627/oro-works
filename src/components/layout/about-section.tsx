@@ -21,7 +21,7 @@ export function AboutSection() {
       className="from-midnight via-deep-blue/20 to-midnight bg-gradient-to-b"
     >
       <Container className="grid gap-12 lg:grid-cols-2 lg:gap-20">
-        <Reveal>
+        <Reveal from="left">
           <SectionHeading
             id="about-title"
             eyebrow="About"
@@ -29,7 +29,7 @@ export function AboutSection() {
           />
         </Reveal>
         <div>
-          <Reveal>
+          <Reveal from="right">
             <p className="text-ink-soft text-lg md:text-xl">
               ORO WORKS helps businesses build their brand and grow online
               through creative ideas, modern digital experiences and meaningful
@@ -39,7 +39,7 @@ export function AboutSection() {
           <ul className="mt-10 grid gap-6 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
             {pillars.map((p, i) => (
               <li key={p.title}>
-                <Reveal delay={i * 0.1}>
+                <Reveal delay={i * 0.1} from="scale">
                   <div className="border-cyan/40 border-t pt-4">
                     <h3 className="font-display text-lg font-bold">
                       {p.title}

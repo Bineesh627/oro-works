@@ -34,8 +34,15 @@ function Field({
     <div>
       <label htmlFor={id} className="text-ink mb-2 block text-sm font-medium">
         {label}
-        {required && <span aria-hidden className="text-cyan"> *</span>}
-        {optionalNote && <span className="text-ink-soft font-normal"> (optional)</span>}
+        {required && (
+          <span aria-hidden className="text-cyan">
+            {" "}
+            *
+          </span>
+        )}
+        {optionalNote && (
+          <span className="text-ink-soft font-normal"> (optional)</span>
+        )}
       </label>
       {children}
       {error && (
@@ -144,43 +151,127 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5" aria-label="Contact form">
+    <form
+      onSubmit={onSubmit}
+      noValidate
+      className="space-y-5"
+      aria-label="Contact form"
+    >
       <div className="grid gap-5 sm:grid-cols-2">
         <Field id={id("name")} label="Name" required error={errors.name}>
-          <input id={id("name")} name="name" autoComplete="name" maxLength={120} className={inputClass} {...aria("name")} />
+          <input
+            id={id("name")}
+            name="name"
+            autoComplete="name"
+            maxLength={120}
+            className={inputClass}
+            {...aria("name")}
+          />
         </Field>
-        <Field id={id("businessName")} label="Business name" required error={errors.businessName}>
-          <input id={id("businessName")} name="businessName" autoComplete="organization" maxLength={160} className={inputClass} {...aria("businessName")} />
+        <Field
+          id={id("businessName")}
+          label="Business name"
+          required
+          error={errors.businessName}
+        >
+          <input
+            id={id("businessName")}
+            name="businessName"
+            autoComplete="organization"
+            maxLength={160}
+            className={inputClass}
+            {...aria("businessName")}
+          />
         </Field>
         <Field id={id("email")} label="Email" required error={errors.email}>
-          <input id={id("email")} name="email" type="email" autoComplete="email" maxLength={254} className={inputClass} {...aria("email")} />
+          <input
+            id={id("email")}
+            name="email"
+            type="email"
+            autoComplete="email"
+            maxLength={254}
+            className={inputClass}
+            {...aria("email")}
+          />
         </Field>
-        <Field id={id("phone")} label="Phone number" required error={errors.phone}>
-          <input id={id("phone")} name="phone" type="tel" autoComplete="tel" inputMode="tel" maxLength={30} className={inputClass} {...aria("phone")} />
+        <Field
+          id={id("phone")}
+          label="Phone number"
+          required
+          error={errors.phone}
+        >
+          <input
+            id={id("phone")}
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            inputMode="tel"
+            maxLength={30}
+            className={inputClass}
+            {...aria("phone")}
+          />
         </Field>
-        <Field id={id("service")} label="Service needed" required error={errors.service}>
-          <select id={id("service")} name="service" defaultValue="" className={cn(inputClass)} {...aria("service")}>
-            <option value="" disabled>Choose a service</option>
+        <Field
+          id={id("service")}
+          label="Service needed"
+          required
+          error={errors.service}
+        >
+          <select
+            id={id("service")}
+            name="service"
+            defaultValue=""
+            className={cn(inputClass)}
+            {...aria("service")}
+          >
+            <option value="" disabled>
+              Choose a service
+            </option>
             {SERVICE_OPTIONS.map((s) => (
-              <option key={s} value={s}>{s}</option>
+              <option key={s} value={s}>
+                {s}
+              </option>
             ))}
           </select>
         </Field>
-        <Field id={id("budgetRange")} label="Budget range" optionalNote error={errors.budgetRange}>
-          <select id={id("budgetRange")} name="budgetRange" defaultValue="" className={inputClass} {...aria("budgetRange")}>
+        <Field
+          id={id("budgetRange")}
+          label="Budget range"
+          optionalNote
+          error={errors.budgetRange}
+        >
+          <select
+            id={id("budgetRange")}
+            name="budgetRange"
+            defaultValue=""
+            className={inputClass}
+            {...aria("budgetRange")}
+          >
             <option value="">Prefer not to say</option>
             {BUDGET_OPTIONS.map((b) => (
-              <option key={b} value={b}>{b}</option>
+              <option key={b} value={b}>
+                {b}
+              </option>
             ))}
           </select>
         </Field>
       </div>
       <Field id={id("message")} label="Message" required error={errors.message}>
-        <textarea id={id("message")} name="message" rows={6} maxLength={4000} className={inputClass} {...aria("message")} />
+        <textarea
+          id={id("message")}
+          name="message"
+          rows={6}
+          maxLength={4000}
+          className={inputClass}
+          {...aria("message")}
+        />
       </Field>
 
       {/* Honeypot: invisible to people and assistive tech, bots fill it in. */}
-      <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+      <div
+        aria-hidden
+        className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
+      >
         <label>
           Leave this field empty
           <input name="website" tabIndex={-1} autoComplete="off" />
@@ -188,7 +279,9 @@ export function ContactForm() {
       </div>
 
       {formError && (
-        <p role="alert" className="text-sm text-red-300">{formError}</p>
+        <p role="alert" className="text-sm text-red-300">
+          {formError}
+        </p>
       )}
       <Button type="submit" size="lg" disabled={pending}>
         {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}

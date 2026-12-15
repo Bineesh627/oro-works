@@ -16,7 +16,12 @@ export const categoryInputSchema = z
   .object({
     name: z.string().trim().min(1, "Enter a name.").max(80),
     slug: z.string().trim().max(80).optional().default(""),
-    description: z.string().trim().max(500, "Keep the description under 500 characters.").optional().default(""),
+    description: z
+      .string()
+      .trim()
+      .max(500, "Keep the description under 500 characters.")
+      .optional()
+      .default(""),
   })
   .transform((v) => ({
     name: v.name,

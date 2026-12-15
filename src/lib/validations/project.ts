@@ -34,7 +34,11 @@ const listField = (separator: RegExp, label: string) =>
     .transform((v) => splitList(v, separator))
     .pipe(
       z
-        .array(z.string().max(200, `Each ${label} item must be 200 characters or fewer.`))
+        .array(
+          z
+            .string()
+            .max(200, `Each ${label} item must be 200 characters or fewer.`),
+        )
         .max(30, `Add at most 30 ${label} items.`),
     );
 

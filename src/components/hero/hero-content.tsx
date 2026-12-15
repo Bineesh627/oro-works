@@ -38,7 +38,7 @@ export function HeroContent() {
   });
 
   return (
-    <div className="relative z-10 mx-auto flex min-h-svh w-full max-w-7xl flex-col justify-end px-4 pt-28 pb-24 sm:px-6 md:justify-center md:pb-16 lg:px-10">
+    <div className="relative z-10 mx-auto flex min-h-svh w-full max-w-7xl flex-col justify-end px-4 pt-28 pb-28 sm:px-6 md:justify-center md:pb-16 lg:px-10">
       <div className="max-w-3xl">
         <motion.p
           {...fadeUp(1.6)}
@@ -50,10 +50,7 @@ export function HeroContent() {
         <h1 className="font-display text-[length:var(--text-hero)] leading-[0.95] font-bold tracking-tight">
           <Line delay={1.8}>Think Original.</Line>
           <Line delay={1.95}>
-            Create{" "}
-            <span className="from-cyan to-digital-blue bg-gradient-to-r bg-clip-text text-transparent">
-              Impact.
-            </span>
+            Create <span className="text-shimmer">Impact.</span>
           </Line>
         </h1>
 
@@ -65,7 +62,10 @@ export function HeroContent() {
           modern websites and digital solutions.
         </motion.p>
 
-        <motion.div {...fadeUp(2.5)} className="mt-8 flex flex-wrap gap-3">
+        <motion.div
+          {...fadeUp(2.5)}
+          className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap"
+        >
           <LinkButton href="/work" size="lg">
             Explore Our Work
           </LinkButton>
@@ -78,7 +78,7 @@ export function HeroContent() {
       <motion.a
         href="#selected-work"
         {...fadeUp(2.9)}
-        className="text-ink-soft hover:text-cyan absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 font-mono text-[11px] tracking-[0.3em] uppercase md:flex"
+        className="text-ink-soft hover:text-cyan absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 font-mono text-[10px] tracking-[0.3em] uppercase md:text-[11px]"
       >
         Scroll to Explore
         <ChevronDown className="size-4 animate-bounce motion-reduce:animate-none" />

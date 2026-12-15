@@ -27,7 +27,7 @@ export function ProcessSection() {
           />
         </Reveal>
 
-        <div className="relative mt-16">
+        <div className="relative mt-12 md:mt-16">
           {/* Connecting line: horizontal on desktop, vertical on mobile */}
           <div
             aria-hidden
@@ -46,7 +46,7 @@ export function ProcessSection() {
             {steps.map((s, i) => (
               <li key={s.title} className="relative pl-14 lg:pt-14 lg:pl-0">
                 <Reveal delay={i * 0.08}>
-                  <span className="border-cyan bg-midnight text-cyan absolute top-0 left-0 flex size-10 items-center justify-center rounded-full border font-mono text-xs">
+                  <span className="pulse-ring border-cyan bg-midnight text-cyan absolute top-0 left-0 flex size-10 items-center justify-center rounded-full border font-mono text-xs">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <div className="border-line bg-card rounded-2xl border p-5 lg:border-0 lg:bg-transparent lg:p-0">

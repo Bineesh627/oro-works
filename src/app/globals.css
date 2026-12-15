@@ -57,6 +57,13 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .marquee-inner,
+  .orb,
+  .grid-lines,
+  .text-shimmer,
+  .pulse-ring::after {
+    animation: none !important;
+  }
   html {
     scroll-behavior: auto;
   }
@@ -95,4 +102,127 @@ body {
   50% {
     background-position: 100% 50%;
   }
+}
+
+/* ---------- Motion & polish ---------- */
+
+/* Page fade on navigation */
+.page-in {
+  animation: page-in 0.5s ease-out both;
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Services ribbon */
+.marquee-inner {
+  animation: marquee 38s linear infinite;
+}
+.marquee:hover .marquee-inner {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Floating glow orbs in the hero */
+.orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(60px);
+  opacity: 0.45;
+  animation: float 14s ease-in-out infinite;
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(30px, -40px, 0) scale(1.15);
+  }
+}
+
+/* Subtle moving grid */
+.grid-lines {
+  background-image:
+    linear-gradient(rgba(25, 198, 208, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(25, 198, 208, 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(70% 60% at 50% 40%, #000, transparent 80%);
+  animation: grid-drift 20s linear infinite;
+}
+@keyframes grid-drift {
+  to {
+    background-position: 48px 48px;
+  }
+}
+
+/* Animated gradient text */
+.text-shimmer {
+  background: linear-gradient(100deg, #19c6d0, #6e8eff, #e9f7f8, #19c6d0);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+@keyframes shimmer {
+  to {
+    background-position: -250% 0;
+  }
+}
+
+/* Pointer-follow glow for SpotlightCard */
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(25, 198, 208, 0.16),
+    transparent 70%
+  );
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .spotlight:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Pulsing ring on process step numbers */
+.pulse-ring::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 1px solid var(--cyan);
+  opacity: 0;
+  animation: pulse-ring 2.8s ease-out infinite;
+}
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* Keep taps snappy and avoid the grey flash on mobile */
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
 }

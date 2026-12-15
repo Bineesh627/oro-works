@@ -5,7 +5,9 @@ import { categoryInputSchema } from "@/lib/validations/category";
 
 describe("slugify", () => {
   it("normalises text", () => {
-    expect(slugify("Café & Co. — Brand Identity!")).toBe("cafe-and-co-brand-identity");
+    expect(slugify("Café & Co. — Brand Identity!")).toBe(
+      "cafe-and-co-brand-identity",
+    );
     expect(slugify("  --Hello  World-- ")).toBe("hello-world");
     expect(slugify("日本語")).toBe("");
   });
@@ -21,13 +23,20 @@ describe("splitList", () => {
 });
 
 describe("input schemas", () => {
-  const base = { title: "T", categoryId: "11111111-1111-4111-8111-111111111111" };
+  const base = {
+    title: "T",
+    categoryId: "11111111-1111-4111-8111-111111111111",
+  };
   it("rejects a bad slug and accepts a generated one", () => {
-    expect(projectInputSchema.safeParse({ ...base, slug: "Bad Slug" }).success).toBe(false);
+    expect(
+      projectInputSchema.safeParse({ ...base, slug: "Bad Slug" }).success,
+    ).toBe(false);
     expect(projectInputSchema.parse(base).slug).toBe("t");
   });
   it("rejects a title that cannot produce a slug", () => {
-    expect(projectInputSchema.safeParse({ ...base, title: "日本語" }).success).toBe(false);
+    expect(
+      projectInputSchema.safeParse({ ...base, title: "日本語" }).success,
+    ).toBe(false);
   });
   it("category defaults slug from name", () => {
     expect(categoryInputSchema.parse({ name: "Web Design" })).toEqual({
